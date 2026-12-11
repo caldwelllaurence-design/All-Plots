@@ -1,24 +1,244 @@
-<html>
+<!DOCTYPE html>
+<html lang="ta">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Village Maps &amp; Plot Maps</title>
+<style>
+  :root {
+    --bg: #f3f1ea;
+    --card: #ffffff;
+    --ink: #1f2a24;
+    --muted: #6b756f;
+    --line: #dedbd0;
+    --accent: #1f6b4a;
+    --accent-soft: #e3f0e9;
+    --sub: #8a5a14;
+    --sub-soft: #f6ecd9;
+    --warn: #9a3b1d;
+    --warn-soft: #fbe9e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161a18;
+      --card: #202623;
+      --ink: #eef2ef;
+      --muted: #9aa69f;
+      --line: #323a36;
+      --accent: #7fd1a8;
+      --accent-soft: #24382f;
+      --sub: #e6bd77;
+      --sub-soft: #3a3020;
+      --warn: #f0a58c;
+      --warn-soft: #40271f;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Verdana, "Noto Sans Tamil", "Latha", Geneva, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+    padding: 16px 12px 40px;
+  }
+  #tree { max-width: 640px; margin: 0 auto; }
 
-<link href="tree.css" rel="styleSheet" type="text/css">
+  details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 14px 16px;
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--accent);
+    background: var(--accent-soft);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .chev {
+    flex: none;
+    width: 14px; height: 14px;
+    border-right: 3px solid currentColor;
+    border-bottom: 3px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform .15s;
+    margin: 0 4px 0 2px;
+  }
+  details[open] > summary .chev { transform: rotate(45deg); }
+  summary .name { flex: 1; }
+  summary .count {
+    flex: none;
+    font-size: 15px;
+    font-weight: normal;
+    color: var(--muted);
+  }
+  summary:focus-visible, a.leaf:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
 
+  /* Sub-folder (second level and deeper) */
+  details details {
+    margin: 10px 12px 12px;
+    border-radius: 10px;
+  }
+  details details > summary {
+    min-height: 54px;
+    padding: 10px 14px;
+    font-size: 19px;
+    color: var(--sub);
+    background: var(--sub-soft);
+  }
+
+  a.leaf {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 12px 16px 12px 20px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: bold;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a.leaf:hover, a.leaf:active { background: var(--accent-soft); color: var(--accent); }
+  a.leaf .name { flex: 1; overflow-wrap: anywhere; }
+  a.leaf .go { flex: none; color: var(--muted); font-size: 22px; font-weight: normal; }
+  a.leaf .tag {
+    flex: none;
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--warn);
+    background: var(--warn-soft);
+    border-radius: 6px;
+    padding: 3px 7px;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 700px) {
+    body { padding-top: 28px; }
+  }
+</style>
 </head>
 <body>
-<!-------------- nos tree -------------->
-<script language="JavaScript" src="tree_nodes.js"></script>
-<script language="JavaScript" src="tree_format.js"></script>
-<script language="JavaScript" src="nostree.js"></script>
-<script language="JavaScript">
 
-//This script featured on JavaScript Kit (http://www.javascriptkit.com)
+<div id="tree"></div>
 
-var treeName = "Tree";
-new NosTree (treeName, TREE_NODES, TREE_FORMAT);
+<script>
+/* =====================================================================
+   1) LINKS — இங்கே மட்டும் திருத்தினால் போதும்.
+      வடிவம்:  ['பெயர்', 'Link', '_top'],
+      Folder:   ['Folder பெயர்', null, null,  ...உள்ளே உள்ள items... ],
+      Github link இருந்தால் 'D:/...' க்கு பதிலாக 'https://...' என்று மாற்றவும்.
+   ===================================================================== */
+var TREE_NODES = [
+	['Village Map', null, null,
+		['Eluvarimukki', 'Eluvaraimukki.html', '_top'],
+		['Kattrimangalam', 'Kattrimangalam.html', '_top'],
+		['Kurippankulam', 'Kurippankulam.html', '_top'],
+		['Mukuperi', 'Mukuperi.html', '_top'],
+		['Nazareth', 'Nazareth.html', '_top'],
+		['Pidaneri', 'Pidaneri.html', '_top'],
+		['Srivenkadeswarapuram', 'Srivenkadeswarapuram.html', '_top'],
+		['Tirunavirudayarpuram', 'Tirunavirudaiyarpuram.html', '_top'],
+		['Udiyarkulam', 'Udayarkulam.html', '_top'],
+		['Vellamadam', 'Vellamadam.html', '_top'],
 
-//UNCOMMENT 2 lines below to expand first node of tree and redraw it
-//NTrees[treeName].Nodes[0].expanded = true;
-//NTrees[treeName].draw();
+		['Aditional Village Map', null, null,
+			['Karunkadal', 'Karunkadal.html', '_top'],
+			['Palankulam', 'Palankulam.html', '_top'],
+		],
+	],
+	['Plot Maps', null, null,
+		['Fancy City Plot', 'https://caldwelllaurence-design.github.io/Fancycity-plot/', '_top'],
+		['Margoschis NAGAR Plot', 'https://caldwelllaurence-design.github.io/Margoschis-Nagar-Plot/', '_top'],
+		['Sankars Jingle Bells PLOT', 'https://caldwelllaurence-design.github.io/Sankar-s-Jinkil-bells/', '_top'],
+		['M.G. NAGAR PLOT', 'https://caldwelllaurence-design.github.io/mgnagar/', '_top'],
+		['ZION NAGAR PLOT', 'https://caldwelllaurence-design.github.io/zionnagar/', '_top'],
+		['https://caldwelllaurence-design.github.io/Zion-Nagar---Extention/', '_top'],
+	],
+];
+
+/* =====================================================================
+   2) SETTINGS
+   ===================================================================== */
+var OPEN_ON_LOAD = false;   // true = பக்கம் திறக்கும்போதே Village Map / Plot Maps விரிந்து இருக்கும்; false = மூடியிருக்கும்
+var PC_ONLY_TAG  = 'PC மட்டும்';   // 'D:/...' link-களுக்கு காட்டும் குறிப்பு ('' என்றால் காட்டாது)
+
+/* =====================================================================
+   3) TREE BUILDER — இதைத் திருத்த வேண்டியதில்லை
+   ===================================================================== */
+(function () {
+	var DRIVE = /^[A-Za-z]:[\/\\]/;
+
+	function el(tag, cls, text) {
+		var e = document.createElement(tag);
+		if (cls) e.className = cls;
+		if (text != null) e.textContent = text;
+		return e;
+	}
+
+	function isNode(x) { return Object.prototype.toString.call(x) === '[object Array]'; }
+
+	function countLeaves(arr) {
+		var n = 0;
+		for (var i = 3; i < arr.length; i++) {
+			if (!isNode(arr[i])) continue;
+			n += arr[i].length > 3 ? countLeaves(arr[i]) : 1;
+		}
+		return n;
+	}
+
+	function build(arr, level) {
+		var text = String(arr[0]).replace(/\s+$/, '');
+		var kids = [];
+		for (var i = 3; i < arr.length; i++) if (isNode(arr[i])) kids.push(arr[i]);
+
+		if (kids.length) {                       // folder
+			var d = el('details');
+			if (OPEN_ON_LOAD && level === 0) d.open = true;
+			var s = el('summary');
+			s.appendChild(el('span', 'chev'));
+			s.appendChild(el('span', 'name', text));
+			s.appendChild(el('span', 'count', String(countLeaves(arr))));
+			d.appendChild(s);
+			for (var k = 0; k < kids.length; k++) d.appendChild(build(kids[k], level + 1));
+			return d;
+		}
+
+		var url = arr[1];                        // link
+		var a = el('a', 'leaf');
+		a.appendChild(el('span', 'name', text));
+		if (url) {
+			var local = DRIVE.test(url);
+			a.href = local ? 'file:///' + url.replace(/\\/g, '/') : url;
+			if (arr[2]) a.target = arr[2];
+			if (local && PC_ONLY_TAG) a.appendChild(el('span', 'tag', PC_ONLY_TAG));
+		}
+		a.appendChild(el('span', 'go', '›'));
+		return a;
+	}
+
+	var root = document.getElementById('tree');
+	for (var i = 0; i < TREE_NODES.length; i++) {
+		if (isNode(TREE_NODES[i])) root.appendChild(build(TREE_NODES[i], 0));
+	}
+})();
 </script>
 </body>
 </html>
